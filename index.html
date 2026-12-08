@@ -1,0 +1,135 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>BlazeType — Pokémon Type Matchup Calculator</title>
+  <meta name="description" content="BlazeType is a fast Pokémon type effectiveness calculator. Pick an attacking type and up to two defending types to see the exact damage multiplier, plus a full 18×18 type chart and a Blaziken spotlight.">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23EE8130'/%3E%3Ctext x='32' y='44' font-size='36' font-family='Arial' font-weight='bold' text-anchor='middle' fill='white'%3EB%3C/text%3E%3C/svg%3E">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <header class="site-header">
+    <div class="wrap header-inner">
+      <a class="brand" href="#">
+        <span class="brand-mark" aria-hidden="true">🔥</span>
+        <span class="brand-name">BlazeType</span>
+        <span class="brand-tag">Type Matchup Calculator</span>
+      </a>
+      <div class="header-actions">
+        <span class="live-stat" id="live-stat">18 types · 324 matchups</span>
+        <button id="theme-toggle" class="theme-toggle" type="button" aria-label="Switch to light mode">☀️ Light</button>
+      </div>
+    </div>
+  </header>
+
+  <main class="wrap">
+    <section class="hero">
+      <h1>Know the matchup <span class="accent">before</span> you send it out.</h1>
+      <p>Pick an attacking type and up to two defending types. BlazeType does the math — every multiplier, every matchup, no guessing.</p>
+      <div class="hero-stats">
+        <div class="stat"><strong>18</strong><span>types</span></div>
+        <div class="stat"><strong>324</strong><span>matchups</span></div>
+        <div class="stat"><strong id="calc-count">0</strong><span>calculations this session</span></div>
+      </div>
+    </section>
+
+    <section class="calculator" aria-label="Type calculator">
+      <div class="panel attack-panel">
+        <div class="panel-head">
+          <h2>1 · Attacking type</h2>
+          <span class="panel-hint" id="attack-hint">Water</span>
+        </div>
+        <div class="chip-grid" id="attack-chips" role="group" aria-label="Attacking type"></div>
+      </div>
+
+      <div class="panel defend-panel">
+        <div class="panel-head">
+          <h2>2 · Defending type<span class="panel-hint"> · pick up to 2</span></h2>
+          <button class="text-btn" id="clear-defenders" type="button">Clear</button>
+        </div>
+        <div class="chip-grid" id="defend-chips" role="group" aria-label="Defending types"></div>
+        <p class="panel-note" id="defend-note">Defending: Fire + Fighting</p>
+      </div>
+
+      <div class="panel result-panel">
+        <div class="panel-head"><h2>Result</h2></div>
+        <div class="result-main">
+          <div class="result-mult m-high" id="result-mult">2×</div>
+          <div class="result-label" id="result-label">Super effective</div>
+        </div>
+        <ul class="breakdown" id="result-breakdown"></ul>
+        <button class="btn primary" id="copy-result" type="button">Copy result</button>
+      </div>
+
+      <div class="panel best-panel">
+        <div class="panel-head">
+          <h2>Best attackers</h2>
+          <span class="panel-hint" id="best-vs">vs Fire + Fighting</span>
+        </div>
+        <ol class="best-list" id="best-list"></ol>
+      </div>
+    </section>
+
+    <section class="spotlight" aria-label="Blaziken spotlight">
+      <div class="spotlight-card">
+        <div class="spotlight-art" aria-hidden="true">🔥</div>
+        <div class="spotlight-body">
+          <p class="spotlight-kicker">Spotlight · #0257</p>
+          <h2>Blaziken</h2>
+          <div class="type-chips">
+            <span class="mini-chip" style="background:#EE8130;color:#ffffff">Fire</span>
+            <span class="mini-chip" style="background:#C22E28;color:#ffffff">Fighting</span>
+          </div>
+          <p class="spotlight-text">The Blaze Pokémon. Blaziken's fiery kicks hit hard — and it's Carmel's favorite Pokémon.</p>
+          <div class="spotlight-grid">
+            <div>
+              <h3>Weak to</h3>
+              <ul class="mini-list" id="blaziken-weak"></ul>
+            </div>
+            <div>
+              <h3>Resists</h3>
+              <ul class="mini-list" id="blaziken-resist"></ul>
+            </div>
+            <div>
+              <h3>Immune to</h3>
+              <ul class="mini-list" id="blaziken-immune"></ul>
+            </div>
+          </div>
+          <p class="spotlight-foot">Ability: Blaze · Hidden Ability: Speed Boost</p>
+        </div>
+      </div>
+    </section>
+
+    <section class="chart-section" aria-label="Full type chart">
+      <div class="panel-head">
+        <h2>Full 18 × 18 type chart</h2>
+        <span class="panel-hint">Attack → Defense · hover a cell to highlight its row and column</span>
+      </div>
+      <div class="chart-scroll">
+        <table class="type-chart" id="type-chart"></table>
+      </div>
+      <div class="legend">
+        <span><i class="swatch sw-2"></i> 2× Super effective</span>
+        <span><i class="swatch sw-1"></i> 1× Normal</span>
+        <span><i class="swatch sw-half"></i> ½× Not very effective</span>
+        <span><i class="swatch sw-0"></i> 0× No effect</span>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="wrap">
+      <p>BlazeType — a fan-made tool. Pokémon and Pokémon character names are trademarks of Nintendo. Data: standard Generation VI+ type chart (18 types).</p>
+    </div>
+  </footer>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <script src="js/types.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>
