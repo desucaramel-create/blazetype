@@ -17,29 +17,43 @@ and start calculating.
 - **Search by Pokémon** — type a Pokémon's name or Pokédex ID (e.g. `gengar`
   or `94`) and BlazeType fetches its live data from PokéAPI, shows its
   official artwork, and auto-fills its real type(s) as the defender. A
-  clear button removes it and restores your previous selection.
+  clear button removes it and restores your previous selection. As you
+  type, live autocomplete suggestions appear with Pokédex numbers
+  (e.g. type `pika` to pick Pikachu #0025); the suggestion list is built
+  from the PokéAPI species index, fetched once and cached in
+  localStorage, so it stays instant on later visits. If the index can't
+  load, direct name/ID search still works.
 - **Best attackers** — every attacking type ranked by multiplier against the
   chosen defender(s), with a strength bar so the top picks jump out.
 - **Full 18×18 type chart** — color-coded by multiplier (2× / 1× / ½× / 0×),
-  with row-and-column highlighting on hover and sticky headers.
+  with row-and-column highlighting on hover and sticky headers. The
+  chart scrolls smoothly sideways on small screens inside its own
+  container, with a sticky first column labelled "Attack ↓", a soft fade
+  at the right edge, and a "Scroll →" hint that only appears while
+  there is more chart to reveal.
 - **Blaziken spotlight** — the Fire/Fighting Blaze Pokémon (#0257), with its
   weaknesses, resistances, and immunities computed live from the same chart
-  data as the calculator, so the numbers can never drift apart. The card
-  shows the real evolution line — Torchic (#0255), Blaziken (#0257), Mega
+  data as the calculator, so the numbers can never drift apart. A type
+  combination with no immunities shows a muted "None (0 immunities)"
+  badge instead of an empty gap. The card shows the real evolution line — Torchic (#0255), Blaziken (#0257), Mega
   Blaziken (#10050) — with official artwork, and a Normal / Shiny toggle
   swaps Blaziken's artwork between its regular and shiny versions.
 - **Real artwork, zero placeholders** — every Pokémon image is real official
   artwork or an animated showdown sprite from the PokéAPI GitHub CDN
   (`raw.githubusercontent.com/PokeAPI/sprites`). If a CDN image ever fails
   to load, the page falls back to the animated sprite, then hides the
-  broken image instead of showing a broken-image icon.
+  broken image instead of showing a broken-image icon. The Pokémon
+  preview card stays completely hidden until a Pokémon is actually
+  loaded, so there is never an empty image placeholder.
 - **Dark theme by default, light mode on demand** — a toggle in the header,
   saved in `localStorage` so your choice sticks between visits. Both
   themes use matte surfaces: off-white `#F7F7F5` (light) and warm
   charcoal `#141416` (dark).
 - **Interactive polish** — smooth transitions, hover states, toast
   notifications (theme changes, copying, defender limit, search results),
-  a live "calculations this session" counter, and a "Copy result" button.
+  a live "calculations this session" counter (it counts the initial
+  calculation on load, then exactly one per real type or Pokémon change),
+  and a "Copy result" button.
 - **Responsive** — clean two-column layout on desktop, stacked panels and a
   horizontally scrollable chart on phones.
 
@@ -153,6 +167,18 @@ for Blaziken (257), Mega Blaziken (10050), Torchic (255), shiny Blaziken
 was tested live for `pikachu` (Electric), `gengar` (Ghost/Poison), and
 by ID `94`, plus a 404 for an unknown name. The page was DOM-tested over
 a local HTTP server with zero console errors.
+
+QA polish pass (Dec 8, 2026): the Pokémon preview card is fully hidden
+until a Pokémon loads (no empty image placeholder); a type combination
+with no immunities shows a muted "None (0 immunities)" badge; typing in
+the search bar shows live autocomplete suggestions from the cached
+PokéAPI species index (1,025 entries, `pokemon?limit=1025`); the
+session counter counts the initial calculation on load and exactly one
+per real change (re-clicking the selected attack or clearing an already
+empty defender list does not count); and the type chart lives in a smooth
+horizontal scroll container with a sticky "Attack ↓" first column, a
+right-edge fade, and a "Scroll →" hint that appears only while the chart
+overflows. All 41 DOM checks passed.
 
 ## Disclaimer
 

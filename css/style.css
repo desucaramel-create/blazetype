@@ -363,9 +363,14 @@ input:focus-visible {
   gap: 8px;
 }
 
-.search-row input {
+.search-box {
+  position: relative;
   flex: 1;
   min-width: 0;
+}
+
+.search-row input {
+  width: 100%;
   font: inherit;
   font-family: var(--mono);
   font-size: 0.9rem;
@@ -380,6 +385,59 @@ input:focus-visible {
   color: var(--text-faint);
 }
 
+/* Autocomplete suggestions (shown only while typing). */
+.suggestions {
+  position: absolute;
+  top: calc(100% + 4px);
+  left: 0;
+  right: 0;
+  z-index: 30;
+  list-style: none;
+  margin: 0;
+  padding: 4px;
+  background: var(--panel);
+  border: 1px solid var(--panel-border);
+  border-radius: var(--radius-sm);
+  max-height: 248px;
+  overflow-y: auto;
+  scrollbar-width: thin;
+}
+
+.suggestions[hidden] {
+  display: none;
+}
+
+.suggestion-item {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  background: none;
+  border: none;
+  padding: 7px 10px;
+  font-family: var(--mono);
+  font-size: 0.85rem;
+  color: var(--text);
+  border-radius: var(--radius-sm);
+  text-align: left;
+}
+
+.suggestion-item:hover,
+.suggestion-item:focus-visible {
+  background: var(--panel-2);
+}
+
+.suggestion-name {
+  font-weight: 600;
+  text-transform: capitalize;
+}
+
+.suggestion-no {
+  color: var(--text-muted);
+  font-size: 0.78rem;
+}
+
 .pokemon-result {
   display: flex;
   align-items: center;
@@ -389,6 +447,12 @@ input:focus-visible {
   border-radius: var(--radius-sm);
   padding: 10px 12px;
   margin-bottom: 12px;
+}
+
+/* The author display:flex above beats the UA [hidden] rule, so hide the
+   preview card explicitly until a Pokemon is actually loaded. */
+.pokemon-result[hidden] {
+  display: none;
 }
 
 .pokemon-result img {
@@ -884,6 +948,20 @@ input:focus-visible {
   font-family: var(--mono);
 }
 
+/* Muted badge for an empty list (e.g. "None (0 immunities)"). */
+.none-badge {
+  display: inline-block;
+  font-family: var(--mono);
+  font-size: 0.75rem;
+  font-weight: 600;
+  letter-spacing: 0.03em;
+  color: var(--text-muted);
+  background: var(--neutral-soft);
+  border: 1px solid var(--hairline);
+  border-radius: var(--radius-sm);
+  padding: 3px 9px;
+}
+
 .spotlight-foot {
   margin: 18px 0 0;
   font-size: 0.82rem;
@@ -905,8 +983,51 @@ input:focus-visible {
   padding-bottom: 0;
 }
 
+.chart-scroll-wrap {
+  position: relative;
+}
+
+/* Soft fade at the right edge, shown only while the chart can still
+   scroll further right. */
+.chart-scroll-wrap::after {
+  content: "";
+  position: absolute;
+  top: 1px;
+  right: 1px;
+  bottom: 1px;
+  width: 56px;
+  z-index: 5;
+  pointer-events: none;
+  background: linear-gradient(to right, rgba(0, 0, 0, 0), var(--panel));
+  opacity: 0;
+  transition: opacity 0.2s ease;
+  border-radius: 0 var(--radius) var(--radius) 0;
+}
+
+.chart-scroll-wrap.has-overflow:not(.at-end)::after {
+  opacity: 1;
+}
+
+.chart-scroll-hint {
+  font-family: var(--mono);
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--accent);
+  border: 1px solid var(--accent);
+  border-radius: var(--radius-sm);
+  padding: 3px 8px;
+  white-space: nowrap;
+}
+
+.chart-scroll-hint[hidden] {
+  display: none;
+}
+
 .chart-scroll {
   overflow-x: auto;
+  scroll-behavior: smooth;
   border: 1px solid var(--panel-border);
   border-radius: var(--radius);
   background: var(--panel);

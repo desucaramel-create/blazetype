@@ -126,6 +126,7 @@
     TYPES.forEach(function (type) {
       attackChipsEl.appendChild(
         makeChip(type, type === attackType, function () {
+          if (type === attackType) return; // already selected: no new calculation
           attackType = type;
           renderAttackChips();
           updateResult();
@@ -160,6 +161,7 @@
   document
     .getElementById('clear-defenders')
     .addEventListener('click', function () {
+      if (!defendTypes.length && searchResultEl.hidden) return; // nothing to clear
       defendTypes = [];
       clearPokemonResult();
       renderDefendChips();
@@ -273,6 +275,7 @@
 
   searchForm.addEventListener('submit', function (ev) {
     ev.preventDefault();
+    hideSuggestions();
     searchPokemon(searchInput.value);
   });
 
@@ -281,6 +284,7 @@
     .addEventListener('click', function () {
       var restore = prevDefendTypes;
       clearPokemonResult();
+      hideSuggestions();
       if (restore) {
         defendTypes = restore;
         renderDefendChips();
@@ -288,6 +292,163 @@
       }
       searchInput.value = '';
     });
+
+  /* ------------------------------------------------------------------ */
+  /* Pokemon autocomplete (species index, fetched once, cached)         */
+  /* ------------------------------------------------------------------ */
+
+  var POKEMON_INDEX_KEY = 'blazetype-pokemon-index-v1';
+  var POKEMON_INDEX_URL = 'https://pokeapi.co/api/v2/pokemon?limit=1025';
+  var SUGGEST_LIMIT = 8;
+  var pokemonIndex = null; // [{ name, id }] — null until loaded
+  var suggestionsEl = document.getElementById('pokemon-suggestions');
+
+  function parseIdFromUrl(url) {
+    var m = /\/pokemon\/(\d+)\/?$/.exec(url || '');
+    return m ? parseInt(m[1], 10) : null;
+  }
+
+  function indexFromResults(results) {
+    return results
+      .map(function (r) {
+        return { name: r.name, id: parseIdFromUrl(r.url) };
+      })
+      .filter(function (e) {
+        return e.id !== null;
+      })
+      .sort(function (a, b) {
+        return a.id - b.id;
+      });
+  }
+
+  function saveIndexToCache(list) {
+    try {
+      window.localStorage.setItem(POKEMON_INDEX_KEY, JSON.stringify(list));
+    } catch (e) {
+      /* storage unavailable — memory cache still works for this visit */
+    }
+  }
+
+  function loadIndexFromCache() {
+    try {
+      var raw = window.localStorage.getItem(POKEMON_INDEX_KEY);
+      if (!raw) return null;
+      var list = JSON.parse(raw);
+      if (!Array.isArray(list) || !list.length) return null;
+      return list;
+    } catch (e) {
+      return null;
+    }
+  }
+
+  function fetchPokemonIndex() {
+    return fetch(POKEMON_INDEX_URL)
+      .then(function (res) {
+        if (!res.ok) throw new Error('index fetch failed');
+        return res.json();
+      })
+      .then(function (data) {
+        var list = indexFromResults(data.results || []);
+        if (!list.length) throw new Error('empty index');
+        pokemonIndex = list;
+        saveIndexToCache(list);
+        // If the user already typed while the index was loading, show
+        // the suggestions now that the data is here.
+        if (
+          document.activeElement === searchInput &&
+          searchInput.value.trim()
+        ) {
+          renderSuggestions(searchInput.value);
+        }
+        return list;
+      });
+  }
+
+  function initPokemonIndex() {
+    var cached = loadIndexFromCache();
+    if (cached) {
+      // Use the cached copy immediately; refresh it in the background.
+      pokemonIndex = cached;
+      fetchPokemonIndex().catch(function () {
+        /* offline — keep the cached copy */
+      });
+    } else {
+      fetchPokemonIndex().catch(function () {
+        // No cache and no network: search still works by direct name/ID.
+        pokemonIndex = null;
+      });
+    }
+  }
+
+  function hideSuggestions() {
+    suggestionsEl.innerHTML = '';
+    suggestionsEl.hidden = true;
+    searchInput.setAttribute('aria-expanded', 'false');
+  }
+
+  function renderSuggestions(query) {
+    var q = (query || '').trim().toLowerCase();
+    if (!q || !pokemonIndex) {
+      hideSuggestions();
+      return;
+    }
+    var matches = pokemonIndex
+      .filter(function (entry) {
+        return entry.name.indexOf(q) === 0;
+      })
+      .slice(0, SUGGEST_LIMIT);
+    if (!matches.length) {
+      hideSuggestions();
+      return;
+    }
+    suggestionsEl.innerHTML = '';
+    matches.forEach(function (entry) {
+      var li = document.createElement('li');
+      var btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = 'suggestion-item';
+      var nameSpan = document.createElement('span');
+      nameSpan.className = 'suggestion-name';
+      nameSpan.textContent = capitalize(entry.name);
+      var noSpan = document.createElement('span');
+      noSpan.className = 'suggestion-no';
+      noSpan.textContent =
+        '#' + String(entry.id).padStart(4, '0');
+      btn.appendChild(nameSpan);
+      btn.appendChild(noSpan);
+      // mousedown fires before the input's blur, so the pick lands.
+      btn.addEventListener('mousedown', function (ev) {
+        ev.preventDefault();
+        searchInput.value = entry.name;
+        hideSuggestions();
+        searchPokemon(entry.name);
+      });
+      li.appendChild(btn);
+      suggestionsEl.appendChild(li);
+    });
+    suggestionsEl.hidden = false;
+    searchInput.setAttribute('aria-expanded', 'true');
+  }
+
+  searchInput.addEventListener('input', function () {
+    renderSuggestions(searchInput.value);
+  });
+
+  searchInput.addEventListener('focus', function () {
+    if (searchInput.value.trim()) renderSuggestions(searchInput.value);
+  });
+
+  searchInput.addEventListener('keydown', function (ev) {
+    if (ev.key === 'Escape') {
+      hideSuggestions();
+      searchInput.blur();
+    }
+  });
+
+  searchInput.addEventListener('blur', function () {
+    // Short delay so a mousedown on a suggestion lands first.
+    window.setTimeout(hideSuggestions, 120);
+  });
 
   /* ------------------------------------------------------------------ */
   /* Shiny toggle for the Blaziken spotlight artwork                    */
@@ -484,14 +645,16 @@
   /* Blaziken spotlight (computed from the chart, never hard-coded)      */
   /* ------------------------------------------------------------------ */
 
-  function fillMiniList(id, entries) {
+  function fillMiniList(id, entries, emptyText) {
     var ul = document.getElementById(id);
     ul.innerHTML = '';
     if (!entries.length) {
-      var none = document.createElement('li');
-      none.className = 'muted';
-      none.textContent = 'None';
-      ul.appendChild(none);
+      var li = document.createElement('li');
+      var badge = document.createElement('span');
+      badge.className = 'none-badge';
+      badge.textContent = emptyText || 'None';
+      li.appendChild(badge);
+      ul.appendChild(li);
       return;
     }
     entries.forEach(function (entry) {
@@ -511,9 +674,9 @@
 
   function buildSpotlight() {
     var profile = getDefensiveProfile(['Fire', 'Fighting']);
-    fillMiniList('blaziken-weak', profile.weak);
-    fillMiniList('blaziken-resist', profile.resist);
-    fillMiniList('blaziken-immune', profile.immune);
+    fillMiniList('blaziken-weak', profile.weak, 'None (0 weaknesses)');
+    fillMiniList('blaziken-resist', profile.resist, 'None (0 resistances)');
+    fillMiniList('blaziken-immune', profile.immune, 'None (0 immunities)');
   }
 
   /* ------------------------------------------------------------------ */
@@ -534,7 +697,7 @@
     var headRow = document.createElement('tr');
     var corner = document.createElement('th');
     corner.className = 'corner';
-    corner.textContent = 'ATK / DEF';
+    corner.textContent = 'Attack ↓';
     headRow.appendChild(corner);
     TYPES.forEach(function (def) {
       var th = document.createElement('th');
@@ -605,6 +768,31 @@
   }
 
   /* ------------------------------------------------------------------ */
+  /* Chart scroll indicator (fade + hint, only when it overflows)       */
+  /* ------------------------------------------------------------------ */
+
+  var chartScrollEl = document.getElementById('chart-scroll');
+  var chartWrapEl = document.getElementById('chart-scroll-wrap');
+  var chartHintEl = document.getElementById('chart-scroll-hint');
+
+  function updateChartScrollState() {
+    if (!chartScrollEl || !chartWrapEl || !chartHintEl) return;
+    var overflowing =
+      chartScrollEl.scrollWidth > chartScrollEl.clientWidth + 1;
+    var atEnd =
+      chartScrollEl.scrollLeft + chartScrollEl.clientWidth >=
+      chartScrollEl.scrollWidth - 2;
+    chartWrapEl.classList.toggle('has-overflow', overflowing);
+    chartWrapEl.classList.toggle('at-end', atEnd);
+    chartHintEl.hidden = !(overflowing && !atEnd);
+  }
+
+  chartScrollEl.addEventListener('scroll', updateChartScrollState, {
+    passive: true,
+  });
+  window.addEventListener('resize', updateChartScrollState);
+
+  /* ------------------------------------------------------------------ */
   /* Init                                                                 */
   /* ------------------------------------------------------------------ */
 
@@ -613,5 +801,7 @@
   renderDefendChips();
   buildSpotlight();
   buildChart();
+  initPokemonIndex();
   updateResult();
+  updateChartScrollState();
 })();

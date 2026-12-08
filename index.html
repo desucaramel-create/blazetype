@@ -54,12 +54,15 @@
         <form class="pokemon-search" id="pokemon-search-form" action="#" autocomplete="off">
           <label for="pokemon-search-input">Search by Pokémon <span class="panel-hint">optional — fills the types for you</span></label>
           <div class="search-row">
-            <input id="pokemon-search-input" type="text" placeholder="e.g. gengar or 94" spellcheck="false" aria-label="Search by Pokémon name or ID">
+            <div class="search-box">
+              <input id="pokemon-search-input" type="text" placeholder="e.g. gengar or 94" spellcheck="false" aria-label="Search by Pokémon name or ID" autocomplete="off" role="combobox" aria-expanded="false" aria-controls="pokemon-suggestions">
+              <ul class="suggestions" id="pokemon-suggestions" hidden></ul>
+            </div>
             <button class="btn secondary" id="pokemon-search-btn" type="submit">Search</button>
           </div>
         </form>
         <div class="pokemon-result" id="pokemon-result" hidden>
-          <img id="pokemon-result-art" src="" alt="" width="72" height="72">
+          <img id="pokemon-result-art" alt="" width="72" height="72">
           <div class="pokemon-result-info">
             <p class="pokemon-result-name" id="pokemon-result-name"></p>
             <p class="pokemon-result-types" id="pokemon-result-types"></p>
@@ -149,9 +152,12 @@
       <div class="panel-head">
         <h2>Full 18 × 18 type chart</h2>
         <span class="panel-hint">Attack &darr; / Defense &rarr; · hover a cell to highlight its row and column</span>
+        <span class="chart-scroll-hint" id="chart-scroll-hint" hidden>Scroll &rarr;</span>
       </div>
-      <div class="chart-scroll">
-        <table class="type-chart" id="type-chart"></table>
+      <div class="chart-scroll-wrap" id="chart-scroll-wrap">
+        <div class="chart-scroll" id="chart-scroll">
+          <table class="type-chart" id="type-chart"></table>
+        </div>
       </div>
       <div class="legend">
         <span><i class="swatch sw-2"></i> 2× Super effective</span>
