@@ -3,6 +3,7 @@
  *
  * Plain script (no modules, no build step) so index.html opens directly from
  * disk or any static host. Depends on the globals from js/types.js.
+ * Type data and math live in js/types.js and are never modified here.
  */
 (function () {
   'use strict';
@@ -16,7 +17,7 @@
 
   function applyTheme(theme) {
     document.documentElement.setAttribute('data-theme', theme);
-    themeToggle.textContent = theme === 'dark' ? '☀️ Light' : '🌙 Dark';
+    themeToggle.textContent = theme === 'dark' ? 'Light' : 'Dark';
     themeToggle.setAttribute(
       'aria-label',
       theme === 'dark' ? 'Switch to light mode' : 'Switch to dark mode'
@@ -64,12 +65,34 @@
   }
 
   /* ------------------------------------------------------------------ */
+  /* Image fallback: if a CDN image fails, try its data-fallback once,  */
+  /* then hide it so a broken-image icon never shows.                   */
+  /* ------------------------------------------------------------------ */
+
+  document.addEventListener(
+    'error',
+    function (ev) {
+      var img = ev.target;
+      if (!img || img.tagName !== 'IMG') return;
+      var fallback = img.getAttribute('data-fallback');
+      if (fallback && img.src !== fallback && !img.dataset.fallbackTried) {
+        img.dataset.fallbackTried = '1';
+        img.src = fallback;
+      } else {
+        img.style.visibility = 'hidden';
+      }
+    },
+    true
+  );
+
+  /* ------------------------------------------------------------------ */
   /* State                                                                */
   /* ------------------------------------------------------------------ */
 
   var attackType = 'Water'; // default: Water vs Blaziken's Fire/Fighting = 2x
   var defendTypes = ['Fire', 'Fighting'];
   var calcCount = 0;
+  var prevDefendTypes = null; // defender selection before a Pokemon search
 
   var attackChipsEl = document.getElementById('attack-chips');
   var defendChipsEl = document.getElementById('defend-chips');
@@ -126,6 +149,7 @@
           } else {
             defendTypes.push(type);
           }
+          clearPokemonResult();
           renderDefendChips();
           updateResult();
         })
@@ -137,10 +161,158 @@
     .getElementById('clear-defenders')
     .addEventListener('click', function () {
       defendTypes = [];
+      clearPokemonResult();
       renderDefendChips();
       updateResult();
       showToast('Defending types cleared');
     });
+
+  /* ------------------------------------------------------------------ */
+  /* Search by Pokemon (live PokeAPI data)                               */
+  /* ------------------------------------------------------------------ */
+
+  var ARTWORK_BASE =
+    'https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/';
+  var searchForm = document.getElementById('pokemon-search-form');
+  var searchInput = document.getElementById('pokemon-search-input');
+  var searchResultEl = document.getElementById('pokemon-result');
+  var searchArtEl = document.getElementById('pokemon-result-art');
+  var searchNameEl = document.getElementById('pokemon-result-name');
+  var searchTypesEl = document.getElementById('pokemon-result-types');
+
+  function capitalize(s) {
+    return s.charAt(0).toUpperCase() + s.slice(1);
+  }
+
+  function showPokemonResult(data) {
+    var types = data.types.map(function (t) {
+      return capitalize(t.type.name);
+    });
+    var art =
+      (data.sprites &&
+        data.sprites.other &&
+        data.sprites.other['official-artwork'] &&
+        data.sprites.other['official-artwork'].front_default) ||
+      data.sprites.front_default ||
+      ARTWORK_BASE + data.id + '.png';
+
+    searchArtEl.src = art;
+    searchArtEl.alt = data.name + ' official artwork';
+    searchArtEl.style.visibility = 'visible';
+    delete searchArtEl.dataset.fallbackTried;
+    searchArtEl.setAttribute(
+      'data-fallback',
+      data.sprites.front_default || ''
+    );
+
+    searchNameEl.innerHTML = '';
+    searchNameEl.textContent = capitalize(data.name);
+    var no = document.createElement('span');
+    no.className = 'poke-no';
+    no.textContent = '#' + String(data.id).padStart(4, '0');
+    searchNameEl.appendChild(no);
+
+    searchTypesEl.innerHTML = '';
+    types.forEach(function (type) {
+      var chip = document.createElement('span');
+      chip.className = 'mini-chip';
+      chip.textContent = type;
+      chip.style.backgroundColor = TYPE_COLORS[type];
+      chip.style.color = TYPE_TEXT_COLORS[type];
+      searchTypesEl.appendChild(chip);
+    });
+
+    searchResultEl.hidden = false;
+  }
+
+  function clearPokemonResult() {
+    if (!searchResultEl.hidden) {
+      searchResultEl.hidden = true;
+      searchArtEl.removeAttribute('src');
+      searchNameEl.textContent = '';
+      searchTypesEl.innerHTML = '';
+    }
+    prevDefendTypes = null;
+  }
+
+  function searchPokemon(query) {
+    var q = (query || '').trim().toLowerCase();
+    if (!q) return;
+    var url = 'https://pokeapi.co/api/v2/pokemon/' + encodeURIComponent(q);
+    fetch(url)
+      .then(function (res) {
+        if (!res.ok) throw new Error('not found');
+        return res.json();
+      })
+      .then(function (data) {
+        var types = data.types.map(function (t) {
+          return capitalize(t.type.name);
+        });
+        // Keep only types the chart knows (all 18 PokeAPI types are known).
+        types = types.filter(function (t) {
+          return TYPES.indexOf(t) !== -1;
+        });
+        if (!types.length) throw new Error('no types');
+        // Remember the manual selection once, so consecutive searches
+        // still restore it when the loaded Pokemon is cleared.
+        if (!prevDefendTypes) {
+          prevDefendTypes = defendTypes.slice();
+        }
+        defendTypes = types.slice(0, 2);
+        showPokemonResult(data);
+        renderDefendChips();
+        updateResult();
+        showToast(
+          capitalize(data.name) + ' loaded — ' + defendTypes.join(' + ')
+        );
+      })
+      .catch(function () {
+        showToast('Pokémon not found — check the name or ID');
+      });
+  }
+
+  searchForm.addEventListener('submit', function (ev) {
+    ev.preventDefault();
+    searchPokemon(searchInput.value);
+  });
+
+  document
+    .getElementById('pokemon-search-clear')
+    .addEventListener('click', function () {
+      var restore = prevDefendTypes;
+      clearPokemonResult();
+      if (restore) {
+        defendTypes = restore;
+        renderDefendChips();
+        updateResult();
+      }
+      searchInput.value = '';
+    });
+
+  /* ------------------------------------------------------------------ */
+  /* Shiny toggle for the Blaziken spotlight artwork                    */
+  /* ------------------------------------------------------------------ */
+
+  var BLAZIKEN_NORMAL = ARTWORK_BASE + '257.png';
+  var BLAZIKEN_SHINY = ARTWORK_BASE + 'shiny/257.png';
+  var blazikenArtEl = document.getElementById('blaziken-art');
+  var shinyToggle = document.getElementById('shiny-toggle');
+  var shinyOn = false;
+
+  shinyToggle.addEventListener('click', function () {
+    shinyOn = !shinyOn;
+    blazikenArtEl.src = shinyOn ? BLAZIKEN_SHINY : BLAZIKEN_NORMAL;
+    blazikenArtEl.style.visibility = 'visible';
+    delete blazikenArtEl.dataset.fallbackTried;
+    shinyToggle.setAttribute('aria-pressed', shinyOn ? 'true' : 'false');
+    var opts = shinyToggle.querySelectorAll('.toggle-opt');
+    opts.forEach(function (opt) {
+      var isActive =
+        (opt.getAttribute('data-variant') === 'shiny') === shinyOn;
+      opt.classList.toggle('is-active', isActive);
+    });
+    showToast(shinyOn ? 'Shiny Blaziken' : 'Normal Blaziken');
+  });
 
   /* ------------------------------------------------------------------ */
   /* Result panel                                                         */
@@ -362,12 +534,13 @@
     var headRow = document.createElement('tr');
     var corner = document.createElement('th');
     corner.className = 'corner';
-    corner.textContent = 'ATK ↓ / DEF →';
+    corner.textContent = 'ATK / DEF';
     headRow.appendChild(corner);
     TYPES.forEach(function (def) {
       var th = document.createElement('th');
       th.className = 'def-head';
-      th.textContent = def;
+      th.textContent = def.slice(0, 3).toUpperCase();
+      th.title = def;
       th.style.setProperty('--type-color', TYPE_COLORS[def]);
       th.style.color = TYPE_TEXT_COLORS[def];
       headRow.appendChild(th);

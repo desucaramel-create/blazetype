@@ -1,11 +1,12 @@
-# 🔥 BlazeType
+# BlazeType
 
 **A fast, single-page Pokémon type matchup calculator.**
 
 Pick an attacking type and up to two defending types, and BlazeType shows the
 exact damage multiplier — plus a full 18×18 type chart, a ranked list of the
-best attackers for any defender, and a Blaziken spotlight. No build step, no
-framework, no tracking. Just open `index.html` and start calculating.
+best attackers for any defender, and a Blaziken spotlight with real official
+artwork. No build step, no framework, no tracking. Just open `index.html`
+and start calculating.
 
 ## Features
 
@@ -13,18 +14,32 @@ framework, no tracking. Just open `index.html` and start calculating.
   defending types. Shows the combined multiplier (0×, ¼×, ½×, 1×, 2×, 4×)
   with a plain-English label ("Super effective", "Not very effective",
   "No effect") and a per-type breakdown of the math.
+- **Search by Pokémon** — type a Pokémon's name or Pokédex ID (e.g. `gengar`
+  or `94`) and BlazeType fetches its live data from PokéAPI, shows its
+  official artwork, and auto-fills its real type(s) as the defender. A
+  clear button removes it and restores your previous selection.
 - **Best attackers** — every attacking type ranked by multiplier against the
   chosen defender(s), with a strength bar so the top picks jump out.
 - **Full 18×18 type chart** — color-coded by multiplier (2× / 1× / ½× / 0×),
   with row-and-column highlighting on hover and sticky headers.
 - **Blaziken spotlight** — the Fire/Fighting Blaze Pokémon (#0257), with its
   weaknesses, resistances, and immunities computed live from the same chart
-  data as the calculator, so the numbers can never drift apart.
+  data as the calculator, so the numbers can never drift apart. The card
+  shows the real evolution line — Torchic (#0255), Blaziken (#0257), Mega
+  Blaziken (#10050) — with official artwork, and a Normal / Shiny toggle
+  swaps Blaziken's artwork between its regular and shiny versions.
+- **Real artwork, zero placeholders** — every Pokémon image is real official
+  artwork or an animated showdown sprite from the PokéAPI GitHub CDN
+  (`raw.githubusercontent.com/PokeAPI/sprites`). If a CDN image ever fails
+  to load, the page falls back to the animated sprite, then hides the
+  broken image instead of showing a broken-image icon.
 - **Dark theme by default, light mode on demand** — a toggle in the header,
-  saved in `localStorage` so your choice sticks between visits.
+  saved in `localStorage` so your choice sticks between visits. Both
+  themes use matte surfaces: off-white `#F7F7F5` (light) and warm
+  charcoal `#141416` (dark).
 - **Interactive polish** — smooth transitions, hover states, toast
-  notifications (theme changes, copying, defender limit), a live
-  "calculations this session" counter, and a "Copy result" button.
+  notifications (theme changes, copying, defender limit, search results),
+  a live "calculations this session" counter, and a "Copy result" button.
 - **Responsive** — clean two-column layout on desktop, stacked panels and a
   horizontally scrollable chart on phones.
 
@@ -42,16 +57,26 @@ python3 -m http.server 8000
 # then visit http://localhost:8000
 ```
 
+The Pokémon search and the artwork need an internet connection (PokéAPI
+and its GitHub sprite CDN). The calculator, chart, and spotlight math all
+work fully offline.
+
 ## Tech stack
 
 - **HTML5** — semantic, accessible markup (`role="group"`, `aria-pressed`,
   `aria-live` toast, keyboard-focus styles).
 - **CSS3** — custom properties for theming, Flexbox/Grid layouts, sticky
   table headers, transitions, and `prefers-reduced-motion` support.
+  The design follows a Japanese editorial / Pokédex hardware look: 1px
+  hairline borders, tight 2–4px corners, flat matte surfaces, and
+  JetBrains Mono for stat readouts.
 - **Vanilla JavaScript** — no frameworks. The type data lives in
-  `js/types.js`; all UI logic lives in `js/app.js`.
-- **Fonts** — Space Grotesk + Inter from Google Fonts, with system-font
-  fallbacks if offline.
+  `js/types.js`; all UI logic (including the PokéAPI search and the shiny
+  toggle) lives in `js/app.js`.
+- **Fonts** — Space Grotesk + Inter + JetBrains Mono from Google Fonts,
+  with system-font fallbacks if offline.
+- **Data** — live Pokémon data from PokéAPI (`pokeapi.co/api/v2/pokemon`);
+  artwork from the PokéAPI sprites CDN on GitHub.
 
 ## Project structure
 
@@ -59,10 +84,10 @@ python3 -m http.server 8000
 blazetype/
 ├── index.html          # Page shell: header, calculator, spotlight, chart
 ├── css/
-│   └── style.css       # Dark/light themes, layout, chips, chart, toast
+│   └── style.css       # Light/dark themes, layout, chips, chart, toast
 ├── js/
 │   ├── types.js        # 18-type effectiveness data + multiplier helpers
-│   └── app.js          # Theme toggle, chips, result, chart, spotlight
+│   └── app.js          # Theme, chips, result, chart, spotlight, search
 └── README.md
 ```
 
@@ -87,28 +112,28 @@ The chart data in `js/types.js` was verified with a Node test script
 
 | Case | Expected | Result |
 | --- | --- | --- |
-| Fire → Grass | 2× | ✅ |
-| Fire → Water | ½× | ✅ |
-| Electric → Ground | 0× | ✅ |
-| Fire vs Grass + Steel | 4× | ✅ |
-| Fighting → Ghost | 0× | ✅ |
-| Ghost → Normal | 0× | ✅ |
-| Dragon → Fairy | 0× | ✅ |
-| Ground → Flying | 0× | ✅ |
-| Psychic → Dark | 0× | ✅ |
-| Poison → Steel | 0× | ✅ |
-| Steel → Fairy | 2× | ✅ |
-| Fairy → Dragon | 2× | ✅ |
-| Ice → Dragon | 2× | ✅ |
-| Rock → Fire | 2× | ✅ |
-| Bug → Psychic | 2× | ✅ |
-| Dark → Ghost | 2× | ✅ |
-| Water → Fire | 2× | ✅ |
-| Grass → Water | 2× | ✅ |
-| Electric → Flying | 2× | ✅ |
-| Fighting → Normal | 2× | ✅ |
-| Normal → Rock | ½× | ✅ |
-| Normal → Ghost | 0× | ✅ |
+| Fire → Grass | 2× | Pass |
+| Fire → Water | ½× | Pass |
+| Electric → Ground | 0× | Pass |
+| Fire vs Grass + Steel | 4× | Pass |
+| Fighting → Ghost | 0× | Pass |
+| Ghost → Normal | 0× | Pass |
+| Dragon → Fairy | 0× | Pass |
+| Ground → Flying | 0× | Pass |
+| Psychic → Dark | 0× | Pass |
+| Poison → Steel | 0× | Pass |
+| Steel → Fairy | 2× | Pass |
+| Fairy → Dragon | 2× | Pass |
+| Ice → Dragon | 2× | Pass |
+| Rock → Fire | 2× | Pass |
+| Bug → Psychic | 2× | Pass |
+| Dark → Ghost | 2× | Pass |
+| Water → Fire | 2× | Pass |
+| Grass → Water | 2× | Pass |
+| Electric → Flying | 2× | Pass |
+| Fighting → Normal | 2× | Pass |
+| Normal → Rock | ½× | Pass |
+| Normal → Ghost | 0× | Pass |
 
 Blaziken (Fire/Fighting) defensive profile, computed from the chart:
 
@@ -122,8 +147,15 @@ The script also checked that every attacking type has the correct count of
 {0, ½, 1, 2}, and that every dual-type combination lands in
 {0, ¼, ½, 1, 2, 4}. All checks passed.
 
+Artwork URLs were verified with `curl` (all HTTP 200): official artwork
+for Blaziken (257), Mega Blaziken (10050), Torchic (255), shiny Blaziken
+(257), and animated showdown sprites for all three. The PokéAPI search
+was tested live for `pikachu` (Electric), `gengar` (Ghost/Poison), and
+by ID `94`, plus a 404 for an unknown name. The page was DOM-tested over
+a local HTTP server with zero console errors.
+
 ## Disclaimer
 
 BlazeType is a fan-made tool. Pokémon and Pokémon character names are
 trademarks of Nintendo. Type data follows the standard Generation VI+
-type chart.
+type chart. Artwork and Pokémon data come from PokéAPI.
