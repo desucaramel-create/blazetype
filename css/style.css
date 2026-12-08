@@ -225,7 +225,7 @@ input:focus-visible {
 .hero {
   padding: 40px 0 24px;
   display: grid;
-  grid-template-columns: minmax(0, 1fr) 340px;
+  grid-template-columns: minmax(0, 1fr) 400px;
   gap: 24px;
   align-items: start;
 }
@@ -309,12 +309,33 @@ input:focus-visible {
   position: relative;
   width: 100%;
   aspect-ratio: 4 / 3;
-  min-height: 220px;
+  min-height: 280px;
   overflow: hidden;
   background: var(--bg-soft);
   border: 1px solid var(--hairline);
   border-radius: var(--radius-sm);
   transition: background-color 0.25s ease, border-color 0.25s ease;
+}
+
+/* Visible "drag me" hint sitting on the stage itself. It lives inside
+   .arena-canvas, so it disappears with the canvas if the fallback
+   artwork takes over. */
+.arena-drag-hint {
+  position: absolute;
+  top: 10px;
+  left: 10px;
+  z-index: 2;
+  font-family: var(--mono);
+  font-size: 0.68rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: var(--text);
+  background: var(--panel);
+  border: 1px solid var(--panel-border);
+  border-radius: var(--radius-sm);
+  padding: 4px 9px;
+  pointer-events: none;
 }
 
 .arena-canvas canvas {
@@ -375,6 +396,14 @@ input:focus-visible {
 
 .arena-caption span {
   color: var(--text);
+}
+
+/* Plain-words status line: confirms whether the 3D arena is live. */
+.arena-status {
+  margin: 6px 2px 0;
+  font-family: var(--mono);
+  font-size: 0.72rem;
+  color: var(--text-muted);
 }
 
 /* ------------------------------------------------------------------ */
@@ -1122,6 +1151,57 @@ input:focus-visible {
 }
 
 /* ------------------------------------------------------------------ */
+/* Pokedex gallery                                                     */
+/* ------------------------------------------------------------------ */
+
+.gallery {
+  margin-top: 28px;
+}
+
+.gallery-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(140px, 1fr));
+  gap: 10px;
+}
+
+.gallery-card {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+  background: var(--panel);
+  border: 1px solid var(--panel-border);
+  border-radius: var(--radius);
+  padding: 14px 8px 10px;
+  transition: transform 0.15s ease, border-color 0.15s ease,
+    background-color 0.25s ease;
+}
+
+.gallery-card:hover,
+.gallery-card:focus-visible {
+  transform: translateY(-2px);
+  border-color: var(--accent);
+}
+
+.gallery-card img {
+  width: 96px;
+  height: 96px;
+  object-fit: contain;
+}
+
+.gallery-name {
+  font-weight: 700;
+  font-size: 0.9rem;
+  text-transform: capitalize;
+}
+
+.gallery-no {
+  font-family: var(--mono);
+  font-size: 0.72rem;
+  color: var(--text-muted);
+}
+
+/* ------------------------------------------------------------------ */
 /* Full type chart                                                     */
 /* ------------------------------------------------------------------ */
 
@@ -1379,7 +1459,17 @@ input:focus-visible {
   }
 
   .arena-stage {
-    max-width: 460px;
+    max-width: 560px;
+  }
+
+  .gallery-grid {
+    grid-template-columns: repeat(auto-fill, minmax(104px, 1fr));
+    gap: 8px;
+  }
+
+  .gallery-card img {
+    width: 76px;
+    height: 76px;
   }
 
   .calculator {

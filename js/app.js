@@ -719,6 +719,67 @@
     });
 
   /* ------------------------------------------------------------------ */
+  /* Pokedex gallery (tap a Pokemon to load it as the defender)         */
+  /* ------------------------------------------------------------------ */
+
+  var GALLERY = [
+    { name: 'Pikachu', id: 25 },
+    { name: 'Charizard', id: 6 },
+    { name: 'Blastoise', id: 9 },
+    { name: 'Venusaur', id: 3 },
+    { name: 'Gengar', id: 94 },
+    { name: 'Eevee', id: 133 },
+    { name: 'Lucario', id: 448 },
+    { name: 'Garchomp', id: 445 },
+    { name: 'Greninja', id: 658 },
+    { name: 'Mimikyu', id: 778 },
+    { name: 'Umbreon', id: 197 },
+    { name: 'Dragonite', id: 149 },
+  ];
+
+  function buildGallery() {
+    var grid = document.getElementById('gallery-grid');
+    if (!grid) return;
+    grid.innerHTML = '';
+    GALLERY.forEach(function (entry) {
+      var card = document.createElement('button');
+      card.type = 'button';
+      card.className = 'gallery-card';
+      card.setAttribute(
+        'aria-label',
+        'Load ' + entry.name + ' as the defending Pokémon'
+      );
+      var img = document.createElement('img');
+      img.src = ARTWORK_BASE + entry.id + '.png';
+      img.alt = entry.name + ' official artwork';
+      img.width = 96;
+      img.height = 96;
+      img.loading = 'lazy';
+      img.setAttribute(
+        'data-fallback',
+        'https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/showdown/' +
+          entry.id +
+          '.gif'
+      );
+      var name = document.createElement('span');
+      name.className = 'gallery-name';
+      name.textContent = entry.name;
+      var no = document.createElement('span');
+      no.className = 'gallery-no';
+      no.textContent = '#' + String(entry.id).padStart(4, '0');
+      card.appendChild(img);
+      card.appendChild(name);
+      card.appendChild(no);
+      card.addEventListener('click', function () {
+        searchInput.value = entry.name.toLowerCase();
+        hideSuggestions();
+        searchPokemon(entry.name);
+      });
+      grid.appendChild(card);
+    });
+  }
+
+  /* ------------------------------------------------------------------ */
   /* Blaziken spotlight (computed from the chart, never hard-coded)      */
   /* ------------------------------------------------------------------ */
 
@@ -878,6 +939,7 @@
   renderAttackChips();
   renderDefendChips();
   buildSpotlight();
+  buildGallery();
   buildChart();
   initPokemonIndex();
   updateResult();

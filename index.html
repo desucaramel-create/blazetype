@@ -39,12 +39,15 @@
         </div>
       </div>
       <div class="arena-stage" id="arena-stage" aria-label="3D Poké Ball arena">
-        <div class="arena-canvas" id="arena-canvas"></div>
+        <div class="arena-canvas" id="arena-canvas">
+          <span class="arena-drag-hint" aria-hidden="true">Drag to spin · 3D</span>
+        </div>
         <div class="arena-fallback" id="arena-fallback" hidden>
           <img src="https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/showdown/257.gif" alt="Blaziken animated sprite" width="96" height="96" data-fallback="https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/257.png">
           <p>3D arena unavailable in this browser.</p>
         </div>
         <p class="arena-caption">Drag to rotate &middot; Element: <span id="arena-element">Water</span></p>
+        <p class="arena-status" id="arena-status">Starting 3D arena…</p>
       </div>
     </section>
 
@@ -159,6 +162,14 @@
           <p class="spotlight-foot">Ability: Blaze · Hidden Ability: Speed Boost</p>
         </div>
       </div>
+    </section>
+
+    <section class="gallery" aria-label="Pokédex gallery">
+      <div class="panel-head">
+        <h2>Pokédex gallery</h2>
+        <span class="panel-hint">Tap a Pokémon to load it as the defender</span>
+      </div>
+      <div class="gallery-grid" id="gallery-grid"></div>
     </section>
 
     <section class="chart-section" aria-label="Full type chart">

@@ -14,11 +14,21 @@ and start calculating.
 
 - **Interactive 3D Poké Ball arena** — a floating Poké Ball (built from Three.js
   geometry: red top, white bottom, black band, center button) bobs gently with
-  an orbital ring and drifting particles. Drag it to rotate it in real time.
+  an orbital ring and drifting particles. Drag it to rotate it in real time —
+  a "Drag to spin · 3D" hint sits on the stage itself, and a status line
+  underneath says in plain words whether the 3D is live ("3D arena live —
+  drag the Poké Ball to spin it") or the fallback artwork is showing.
   The ring, particles, and arena light shift color and intensity with the
   active attacking type — orange embers for Fire, yellow arcs for Electric,
-  cyan droplets for Water, and so on for all 18 types. If WebGL is
-  unavailable, the arena quietly falls back to static artwork.
+  cyan droplets for Water, and so on for all 18 types. Three.js loads from
+  cdnjs, with an automatic jsDelivr retry if that CDN is blocked, so the
+  arena survives flaky networks. If WebGL is unavailable, the arena falls
+  back to static artwork instead of a blank stage.
+- **Pokédex gallery** — a grid of 12 popular Pokémon (Pikachu, Charizard,
+  Blastoise, Venusaur, Gengar, Eevee, Lucario, Garchomp, Greninja, Mimikyu,
+  Umbreon, Dragonite) with real official artwork, names, and Pokédex
+  numbers. Tap any card to load that Pokémon as the defender — same as
+  searching for it, with its artwork and real types auto-filled.
 - **3D holographic foil spotlight card** — the Blaziken spotlight (and the
   searched-Pokémon card) tilt in 3D as you move your pointer, with a subtle
   holographic sheen that follows the pointer across the official artwork.
@@ -216,6 +226,15 @@ Re-verified after the upgrade: type math 29/29, DOM checks with a Three.js
 stub and the no-WebGL fallback path, zero console errors, zero emojis.
 The QA sweep items (immunity badge, no empty `<img>` on load, counter = 1
 on load) still hold.
+
+Polish pass (Dec 8, 2026): the arena stage is bigger and unmissable, with
+a "Drag to spin · 3D" hint on the stage itself and a plain-words status
+line underneath ("3D arena live" or "3D unavailable — showing artwork");
+Three.js now retries from jsDelivr if the cdnjs CDN is blocked, so the
+3D survives flaky networks; a new Pokédex gallery fills the page with 12
+popular Pokémon (real official artwork, all URLs verified HTTP 200), and
+tapping a card loads that Pokémon as the defender. The page was
+re-verified after the pass: type math, DOM checks, zero console errors.
 
 ## Disclaimer
 
