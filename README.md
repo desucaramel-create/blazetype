@@ -1,15 +1,34 @@
 # BlazeType
 
-**A fast, single-page Pokémon type matchup calculator.**
+**A fast, single-page Pokémon type matchup calculator — now an interactive 3D Pokédex battle arena.**
 
 Pick an attacking type and up to two defending types, and BlazeType shows the
 exact damage multiplier — plus a full 18×18 type chart, a ranked list of the
 best attackers for any defender, and a Blaziken spotlight with real official
-artwork. No build step, no framework, no tracking. Just open `index.html`
+artwork. A floating 3D Poké Ball reacts to your attacking type, the spotlight
+card tilts with a holographic foil shimmer, and optional sound effects chime
+on super-effective hits. No build step, no framework, no tracking. Just open `index.html`
 and start calculating.
 
 ## Features
 
+- **Interactive 3D Poké Ball arena** — a floating Poké Ball (built from Three.js
+  geometry: red top, white bottom, black band, center button) bobs gently with
+  an orbital ring and drifting particles. Drag it to rotate it in real time.
+  The ring, particles, and arena light shift color and intensity with the
+  active attacking type — orange embers for Fire, yellow arcs for Electric,
+  cyan droplets for Water, and so on for all 18 types. If WebGL is
+  unavailable, the arena quietly falls back to static artwork.
+- **3D holographic foil spotlight card** — the Blaziken spotlight (and the
+  searched-Pokémon card) tilt in 3D as you move your pointer, with a subtle
+  holographic sheen that follows the pointer across the official artwork.
+  The rest of the page keeps its flat matte Pokédex look; the shimmer lives
+  only on the cards.
+- **Sound effects (optional, off by default)** — a header toggle enables
+  procedural Web Audio chimes (zero audio files): a soft tick when you pick
+  a type, and a brighter two-note chime on a 2× or 4× Super Effective result.
+  The audio context is created only after your first gesture, and the setting
+  persists in localStorage.
 - **Matchup calculator** — 18 clickable attacking-type chips and up to two
   defending types. Shows the combined multiplier (0×, ¼×, ½×, 1×, 2×, 4×)
   with a plain-English label ("Super effective", "Not very effective",
@@ -45,10 +64,13 @@ and start calculating.
   broken image instead of showing a broken-image icon. The Pokémon
   preview card stays completely hidden until a Pokémon is actually
   loaded, so there is never an empty image placeholder.
-- **Dark theme by default, light mode on demand** — a toggle in the header,
-  saved in `localStorage` so your choice sticks between visits. Both
+- **Full light & dark theme engine** — a toggle in the header switches
+  `data-theme="light"` / `data-theme="dark"` on `<html>`, transforming every
+  surface smoothly (panels, chips, chart cells, and the 3D scene's lighting
+  too), saved in `localStorage` so your choice sticks between visits. Both
   themes use matte surfaces: off-white `#F7F7F5` (light) and warm
-  charcoal `#141416` (dark).
+  charcoal `#141416` (dark). `prefers-reduced-motion` disables the bob,
+  tilt, and particle drift.
 - **Interactive polish** — smooth transitions, hover states, toast
   notifications (theme changes, copying, defender limit, search results),
   a live "calculations this session" counter (it counts the initial
@@ -86,7 +108,9 @@ work fully offline.
   JetBrains Mono for stat readouts.
 - **Vanilla JavaScript** — no frameworks. The type data lives in
   `js/types.js`; all UI logic (including the PokéAPI search and the shiny
-  toggle) lives in `js/app.js`.
+  toggle) lives in `js/app.js`; the 3D arena lives in `js/arena.js`
+  (Three.js r128 via CDN) and the sound synth in `js/sfx.js` (Web Audio
+  API, no audio files).
 - **Fonts** — Space Grotesk + Inter + JetBrains Mono from Google Fonts,
   with system-font fallbacks if offline.
 - **Data** — live Pokémon data from PokéAPI (`pokeapi.co/api/v2/pokemon`);
@@ -96,12 +120,14 @@ work fully offline.
 
 ```
 blazetype/
-├── index.html          # Page shell: header, calculator, spotlight, chart
+├── index.html          # Page shell: header, hero arena, calculator, spotlight, chart
 ├── css/
-│   └── style.css       # Light/dark themes, layout, chips, chart, toast
+│   └── style.css       # Light/dark themes, layout, chips, chart, toast, arena, foil
 ├── js/
 │   ├── types.js        # 18-type effectiveness data + multiplier helpers
-│   └── app.js          # Theme, chips, result, chart, spotlight, search
+│   ├── arena.js        # Three.js Poke Ball arena (drag, elemental colors, theme lights)
+│   ├── sfx.js          # Procedural Web Audio sound effects (no audio files)
+│   └── app.js          # Theme, chips, result, chart, spotlight, search, tilt
 └── README.md
 ```
 
@@ -179,6 +205,17 @@ empty defender list does not count); and the type chart lives in a smooth
 horizontal scroll container with a sticky "Attack ↓" first column, a
 right-edge fade, and a "Scroll →" hint that appears only while the chart
 overflows. All 41 DOM checks passed.
+
+Level 3 arena upgrade (Dec 8, 2026): Three.js r128 Poké Ball arena with
+drag-to-rotate, floating bob, orbital ring, and elemental particles that
+recolor with the attacking type (verified: cdnjs URL returns HTTP 200);
+3D tilt + holographic foil on the spotlight and searched-Pokémon cards;
+procedural Web Audio sound effects (default off, gesture-gated, persisted);
+system-wide `data-theme` engine that also adapts the WebGL scene lighting.
+Re-verified after the upgrade: type math 29/29, DOM checks with a Three.js
+stub and the no-WebGL fallback path, zero console errors, zero emojis.
+The QA sweep items (immunity badge, no empty `<img>` on load, counter = 1
+on load) still hold.
 
 ## Disclaimer
 

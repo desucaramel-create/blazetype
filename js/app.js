@@ -22,6 +22,10 @@
       'aria-label',
       theme === 'dark' ? 'Switch to light mode' : 'Switch to dark mode'
     );
+    // The 3D arena adapts its scene lighting to the theme.
+    if (window.BlazeTypeArena && window.BlazeTypeArena.setTheme) {
+      window.BlazeTypeArena.setTheme(theme);
+    }
   }
 
   function initTheme() {
@@ -47,6 +51,67 @@
     }
     showToast(next === 'light' ? 'Light mode on' : 'Dark mode on');
   });
+
+  /* ------------------------------------------------------------------ */
+  /* Sound FX toggle (Web Audio procedural synths, default OFF)          */
+  /* ------------------------------------------------------------------ */
+
+  var sfxToggle = document.getElementById('sfx-toggle');
+  var sfx = window.BlazeTypeSfx || null;
+
+  function renderSfxToggle() {
+    var on = !!(sfx && sfx.isEnabled());
+    sfxToggle.textContent = on ? 'Sound: On' : 'Sound: Off';
+    sfxToggle.setAttribute('aria-pressed', on ? 'true' : 'false');
+  }
+
+  sfxToggle.addEventListener('click', function () {
+    if (!sfx) return;
+    sfx.setEnabled(!sfx.isEnabled());
+    renderSfxToggle();
+    showToast(sfx.isEnabled() ? 'Sound effects on' : 'Sound effects off');
+    if (sfx.isEnabled()) sfx.playSelect();
+  });
+
+  /* ------------------------------------------------------------------ */
+  /* 3D tilt cards (spotlight art + searched Pokemon card)               */
+  /* ------------------------------------------------------------------ */
+
+  var reducedMotion =
+    window.matchMedia &&
+    window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  function makeTilt(el) {
+    if (!el || reducedMotion) return;
+    var raf = null;
+    el.addEventListener('pointermove', function (ev) {
+      var r = el.getBoundingClientRect();
+      if (!r.width || !r.height) return;
+      var px = Math.max(0, Math.min(1, (ev.clientX - r.left) / r.width));
+      var py = Math.max(0, Math.min(1, (ev.clientY - r.top) / r.height));
+      if (raf) return;
+      raf = requestAnimationFrame(function () {
+        raf = null;
+        var rx = ((0.5 - py) * 10).toFixed(2) + 'deg';
+        var ry = ((px - 0.5) * 12).toFixed(2) + 'deg';
+        el.style.setProperty('--rx', rx);
+        el.style.setProperty('--ry', ry);
+        el.style.setProperty('--mx', (px * 100).toFixed(1) + '%');
+        el.style.setProperty('--my', (py * 100).toFixed(1) + '%');
+        el.classList.add('tilt-active');
+      });
+    });
+    function resetTilt() {
+      el.classList.remove('tilt-active');
+      el.style.setProperty('--rx', '0deg');
+      el.style.setProperty('--ry', '0deg');
+    }
+    el.addEventListener('pointerleave', resetTilt);
+    el.addEventListener('pointercancel', resetTilt);
+  }
+
+  makeTilt(document.getElementById('spotlight-art'));
+  makeTilt(document.getElementById('pokemon-result'));
 
   /* ------------------------------------------------------------------ */
   /* Toast notifications                                                  */
@@ -543,6 +608,18 @@
 
     updateBestAttackers();
 
+    // Keep the 3D arena reactive to the attacking type.
+    if (window.BlazeTypeArena && window.BlazeTypeArena.setElement) {
+      window.BlazeTypeArena.setElement(attackType);
+    }
+
+    // Sound: a bright chime for 2x/4x Super Effective, a soft tick
+    // otherwise. Silent on load (no gesture yet) and when sound is off.
+    if (sfx && defendTypes.length) {
+      if (mult >= 2) sfx.playSuper();
+      else sfx.playSelect();
+    }
+
     calcCount += 1;
     calcCountEl.textContent = String(calcCount);
   }
@@ -797,6 +874,7 @@
   /* ------------------------------------------------------------------ */
 
   initTheme();
+  renderSfxToggle();
   renderAttackChips();
   renderDefendChips();
   buildSpotlight();

@@ -105,6 +105,18 @@ input:focus-visible {
   box-shadow: var(--focus-ring);
 }
 
+/* Smooth theme transitions on every surface. */
+.panel,
+.spotlight-card,
+.spotlight-art,
+.pokemon-result,
+.chart-scroll,
+.suggestions,
+.site-header {
+  transition: background-color 0.25s ease, border-color 0.25s ease,
+    color 0.25s ease;
+}
+
 .wrap {
   width: min(1120px, 100% - 32px);
   margin-inline: auto;
@@ -207,12 +219,20 @@ input:focus-visible {
 }
 
 /* ------------------------------------------------------------------ */
-/* Hero                                                                */
+/* Hero + 3D arena                                                     */
 /* ------------------------------------------------------------------ */
 
 .hero {
   padding: 40px 0 24px;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 340px;
+  gap: 24px;
+  align-items: start;
+}
+
+.hero-copy {
   max-width: 720px;
+  min-width: 0;
 }
 
 .hero h1 {
@@ -272,6 +292,138 @@ input:focus-visible {
   text-transform: uppercase;
   letter-spacing: 0.05em;
   margin-top: 2px;
+}
+
+/* 3D Poke Ball arena: the WebGL canvas lives here. The glow stays
+   inside this stage — the rest of the page keeps its matte hardware
+   look. */
+.arena-stage {
+  background: var(--panel);
+  border: 1px solid var(--panel-border);
+  border-radius: var(--radius);
+  padding: 12px;
+  transition: background-color 0.25s ease, border-color 0.25s ease;
+}
+
+.arena-canvas {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 4 / 3;
+  min-height: 220px;
+  overflow: hidden;
+  background: var(--bg-soft);
+  border: 1px solid var(--hairline);
+  border-radius: var(--radius-sm);
+  transition: background-color 0.25s ease, border-color 0.25s ease;
+}
+
+.arena-canvas canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  display: block;
+  touch-action: none;
+  cursor: grab;
+}
+
+.arena-canvas canvas.dragging {
+  cursor: grabbing;
+}
+
+.arena-fallback {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  aspect-ratio: 4 / 3;
+  min-height: 220px;
+  background: var(--bg-soft);
+  border: 1px solid var(--hairline);
+  border-radius: var(--radius-sm);
+  padding: 16px;
+  text-align: center;
+}
+
+.arena-fallback[hidden] {
+  display: none;
+}
+
+.arena-fallback img {
+  width: 96px;
+  height: 96px;
+  object-fit: contain;
+}
+
+.arena-fallback p {
+  margin: 0;
+  font-family: var(--mono);
+  font-size: 0.75rem;
+  color: var(--text-muted);
+}
+
+.arena-caption {
+  margin: 10px 2px 0;
+  font-family: var(--mono);
+  font-size: 0.72rem;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: var(--text-muted);
+}
+
+.arena-caption span {
+  color: var(--text);
+}
+
+/* ------------------------------------------------------------------ */
+/* 3D tilt cards + holographic foil                                    */
+/* ------------------------------------------------------------------ */
+
+.tilt-card {
+  position: relative;
+  overflow: hidden;
+  transform: perspective(950px) rotateX(var(--rx, 0deg))
+    rotateY(var(--ry, 0deg));
+  transform-style: preserve-3d;
+  transition: transform 0.25s ease-out;
+  will-change: transform;
+}
+
+.tilt-card.tilt-active {
+  transition: transform 0.06s linear;
+}
+
+/* Subtle holographic sheen that follows the pointer. It lives only on
+   the tilt cards — the rest of the page stays flat and matte. */
+.foil {
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 0.25s ease;
+  background:
+    radial-gradient(
+      circle at var(--mx, 50%) var(--my, 50%),
+      rgba(255, 255, 255, 0.2),
+      rgba(255, 255, 255, 0) 55%
+    ),
+    linear-gradient(
+      115deg,
+      rgba(255, 255, 255, 0) 30%,
+      rgba(255, 255, 255, 0.09) 48%,
+      rgba(255, 255, 255, 0.02) 52%,
+      rgba(255, 255, 255, 0) 70%
+    );
+  mix-blend-mode: overlay;
+  z-index: 1;
+}
+
+.tilt-card:hover .foil,
+.tilt-card.tilt-active .foil {
+  opacity: 1;
 }
 
 /* ------------------------------------------------------------------ */
@@ -1221,6 +1373,15 @@ input:focus-visible {
 /* ------------------------------------------------------------------ */
 
 @media (max-width: 860px) {
+  .hero {
+    grid-template-columns: 1fr;
+    gap: 16px;
+  }
+
+  .arena-stage {
+    max-width: 460px;
+  }
+
   .calculator {
     grid-template-columns: 1fr;
   }

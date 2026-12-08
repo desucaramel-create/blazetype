@@ -21,6 +21,7 @@
       </a>
       <div class="header-actions">
         <span class="live-stat" id="live-stat">18 types · 324 matchups</span>
+        <button id="sfx-toggle" class="theme-toggle" type="button" aria-label="Toggle sound effects" aria-pressed="false">Sound: Off</button>
         <button id="theme-toggle" class="theme-toggle" type="button" aria-label="Switch to light mode">Light</button>
       </div>
     </div>
@@ -28,12 +29,22 @@
 
   <main class="wrap">
     <section class="hero">
-      <h1>Know the matchup <span class="accent">before</span> you send it out.</h1>
-      <p>Pick an attacking type and up to two defending types. BlazeType does the math — every multiplier, every matchup, no guessing.</p>
-      <div class="hero-stats">
-        <div class="stat"><strong>18</strong><span>types</span></div>
-        <div class="stat"><strong>324</strong><span>matchups</span></div>
-        <div class="stat"><strong id="calc-count">0</strong><span>calculations this session</span></div>
+      <div class="hero-copy">
+        <h1>Know the matchup <span class="accent">before</span> you send it out.</h1>
+        <p>Pick an attacking type and up to two defending types. BlazeType does the math — every multiplier, every matchup, no guessing.</p>
+        <div class="hero-stats">
+          <div class="stat"><strong>18</strong><span>types</span></div>
+          <div class="stat"><strong>324</strong><span>matchups</span></div>
+          <div class="stat"><strong id="calc-count">0</strong><span>calculations this session</span></div>
+        </div>
+      </div>
+      <div class="arena-stage" id="arena-stage" aria-label="3D Poké Ball arena">
+        <div class="arena-canvas" id="arena-canvas"></div>
+        <div class="arena-fallback" id="arena-fallback" hidden>
+          <img src="https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/showdown/257.gif" alt="Blaziken animated sprite" width="96" height="96" data-fallback="https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/257.png">
+          <p>3D arena unavailable in this browser.</p>
+        </div>
+        <p class="arena-caption">Drag to rotate &middot; Element: <span id="arena-element">Water</span></p>
       </div>
     </section>
 
@@ -61,7 +72,8 @@
             <button class="btn secondary" id="pokemon-search-btn" type="submit">Search</button>
           </div>
         </form>
-        <div class="pokemon-result" id="pokemon-result" hidden>
+        <div class="pokemon-result tilt-card" id="pokemon-result" hidden>
+          <div class="foil" aria-hidden="true"></div>
           <img id="pokemon-result-art" alt="" width="72" height="72">
           <div class="pokemon-result-info">
             <p class="pokemon-result-name" id="pokemon-result-name"></p>
@@ -94,7 +106,8 @@
 
     <section class="spotlight" aria-label="Blaziken spotlight">
       <div class="spotlight-card">
-        <div class="spotlight-art">
+        <div class="spotlight-art tilt-card" id="spotlight-art">
+          <div class="foil" aria-hidden="true"></div>
           <div class="evo-line">
             <figure class="evo-step">
               <img src="https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/255.png" alt="Torchic official artwork" width="96" height="96" loading="lazy" data-fallback="https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/showdown/255.gif">
@@ -176,7 +189,10 @@
 
   <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
   <script src="js/types.js"></script>
+  <script src="js/arena.js"></script>
+  <script src="js/sfx.js"></script>
   <script src="js/app.js"></script>
 </body>
 </html>
