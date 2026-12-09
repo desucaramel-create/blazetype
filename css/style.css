@@ -988,9 +988,29 @@ input:focus-visible {
   align-items: center;
   gap: 4px;
   text-align: center;
+  background: none;
+  border: 1px solid transparent;
+  border-radius: var(--radius-sm);
+  padding: 6px 4px;
+  cursor: pointer;
+  font: inherit;
+  color: inherit;
+  transition: border-color 0.15s ease, background-color 0.15s ease;
+}
+
+.evo-step:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+.evo-step.is-selected {
+  border-color: var(--accent);
+  background: var(--panel);
 }
 
 .evo-step img {
+  width: 96px;
+  height: 96px;
   object-fit: contain;
   transition: transform 0.2s ease;
 }
@@ -1014,6 +1034,14 @@ input:focus-visible {
   font-family: var(--mono);
   font-size: 0.68rem;
   color: var(--text-muted);
+}
+
+.evo-stone {
+  font-family: var(--mono);
+  font-size: 0.62rem;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--accent);
 }
 
 .evo-main img {
@@ -1095,6 +1123,17 @@ input:focus-visible {
   font-size: 0.95rem;
 }
 
+.spotlight-mega {
+  margin: 10px 0 0;
+  font-family: var(--mono);
+  font-size: 0.82rem;
+  color: var(--text-muted);
+}
+
+.spotlight-mega strong {
+  color: var(--accent);
+}
+
 .spotlight-grid {
   display: grid;
   grid-template-columns: repeat(3, 1fr);
@@ -1148,6 +1187,78 @@ input:focus-visible {
   font-size: 0.82rem;
   color: var(--text-faint);
   font-family: var(--mono);
+}
+
+/* ------------------------------------------------------------------ */
+/* Mega X / Mega Y (Charizard)                                         */
+/* ------------------------------------------------------------------ */
+
+.mega-xy {
+  margin-top: 28px;
+}
+
+.mega-note {
+  margin: 8px 0 12px;
+  font-size: 0.88rem;
+  color: var(--text-muted);
+}
+
+.mega-grid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 10px;
+}
+
+.mega-card {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+  background: var(--panel);
+  border: 1px solid var(--panel-border);
+  border-radius: var(--radius);
+  padding: 16px 12px 14px;
+  cursor: pointer;
+  font: inherit;
+  color: inherit;
+  transition: transform 0.15s ease, border-color 0.15s ease,
+    background-color 0.25s ease;
+}
+
+.mega-card:hover,
+.mega-card:focus-visible {
+  transform: translateY(-2px);
+  border-color: var(--accent);
+}
+
+.mega-card img {
+  width: 120px;
+  height: 120px;
+  object-fit: contain;
+}
+
+.mega-name {
+  font-weight: 700;
+  font-size: 0.95rem;
+}
+
+.mega-no {
+  font-family: var(--mono);
+  font-size: 0.72rem;
+  color: var(--text-muted);
+}
+
+.mega-types {
+  display: flex;
+  gap: 6px;
+  margin-top: 6px;
+}
+
+.mega-stone {
+  font-family: var(--mono);
+  font-size: 0.72rem;
+  color: var(--text-muted);
+  margin-top: 6px;
 }
 
 /* ------------------------------------------------------------------ */

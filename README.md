@@ -60,13 +60,25 @@ and start calculating.
   container, with a sticky first column labelled "Attack ↓", a soft fade
   at the right edge, and a "Scroll →" hint that only appears while
   there is more chart to reveal.
-- **Blaziken spotlight** — the Fire/Fighting Blaze Pokémon (#0257), with its
-  weaknesses, resistances, and immunities computed live from the same chart
-  data as the calculator, so the numbers can never drift apart. A type
-  combination with no immunities shows a muted "None (0 immunities)"
-  badge instead of an empty gap. The card shows the real evolution line — Torchic (#0255), Blaziken (#0257), Mega
-  Blaziken (#10050) — with official artwork, and a Normal / Shiny toggle
-  swaps Blaziken's artwork between its regular and shiny versions.
+- **Blaziken spotlight (interactive)** — the Fire/Fighting Blaze Pokémon
+  (#0257), with its weaknesses, resistances, and immunities computed live
+  from the same chart data as the calculator, so the numbers can never
+  drift apart. A type combination with no immunities shows a muted
+  "None (0 immunities)" badge instead of an empty gap. The evolution line
+  is clickable — tap Torchic (#0255), Blaziken (#0257), or Mega Blaziken
+  (#10050) to switch the spotlight between them: the artwork, name,
+  number, type badges, description, abilities, and Weak / Resists /
+  Immune lists all update (computed from the chart, never hard-coded),
+  the selected stage grows larger and gets an accent border, and the
+  Normal / Shiny toggle keeps working for whichever Pokémon is selected.
+  Mega Blaziken's Mega Stone, Blazikenite, is named on its stage and in
+  the spotlight when it is selected.
+- **Mega X / Mega Y** — Blaziken has only one Mega form, so the famous X / Y
+  Mega pair belongs to Charizard: Mega Charizard X (#10034, Fire/Dragon,
+  Charizardite X) and Mega Charizard Y (#10035, Fire/Flying, Charizardite
+  Y), each with official artwork, type badges, and its Mega Stone named.
+  Tap a card to load that Pokémon as the defender — same as the gallery,
+  with its artwork and real types auto-filled.
 - **Real artwork, zero placeholders** — every Pokémon image is real official
   artwork or an animated showdown sprite from the PokéAPI GitHub CDN
   (`raw.githubusercontent.com/PokeAPI/sprites`). If a CDN image ever fails
@@ -198,11 +210,12 @@ The script also checked that every attacking type has the correct count of
 {0, ¼, ½, 1, 2, 4}. All checks passed.
 
 Artwork URLs were verified with `curl` (all HTTP 200): official artwork
-for Blaziken (257), Mega Blaziken (10050), Torchic (255), shiny Blaziken
-(257), and animated showdown sprites for all three. The PokéAPI search
-was tested live for `pikachu` (Electric), `gengar` (Ghost/Poison), and
-by ID `94`, plus a 404 for an unknown name. The page was DOM-tested over
-a local HTTP server with zero console errors.
+for Blaziken (257), Mega Blaziken (10050), Torchic (255), Mega Charizard X
+(10034), Mega Charizard Y (10035), shiny artwork for all five, and animated
+showdown sprites for all five. The PokéAPI search was tested live for
+`pikachu` (Electric), `gengar` (Ghost/Poison), and by ID `94`, plus a 404
+for an unknown name. The page was DOM-tested over a local HTTP server with
+zero console errors.
 
 QA polish pass (Dec 8, 2026): the Pokémon preview card is fully hidden
 until a Pokémon loads (no empty image placeholder); a type combination
@@ -235,6 +248,16 @@ Three.js now retries from jsDelivr if the cdnjs CDN is blocked, so the
 popular Pokémon (real official artwork, all URLs verified HTTP 200), and
 tapping a card loads that Pokémon as the defender. The page was
 re-verified after the pass: type math, DOM checks, zero console errors.
+
+Interactive spotlight + Mega X / Y (Dec 8, 2026): the evolution line is
+now clickable — Torchic, Blaziken, and Mega Blaziken each take over the
+spotlight with their own artwork, types, and chart-computed Weak /
+Resists / Immune lists, and the shiny toggle works for all three. A new
+Mega X / Mega Y section adds Mega Charizard X (Fire/Dragon, Charizardite
+X) and Mega Charizard Y (Fire/Flying, Charizardite Y); tapping a card
+loads it as the defender. All five new artwork URLs (normal + shiny)
+verified HTTP 200. Re-verified after the change: type math, DOM checks,
+zero console errors.
 
 ## Disclaimer
 

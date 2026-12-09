@@ -112,24 +112,28 @@
         <div class="spotlight-art tilt-card" id="spotlight-art">
           <div class="foil" aria-hidden="true"></div>
           <div class="evo-line">
-            <figure class="evo-step">
+            <button type="button" class="evo-step" data-spotlight="torchic" aria-pressed="false" aria-label="Show Torchic in the spotlight">
               <img src="https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/255.png" alt="Torchic official artwork" width="96" height="96" loading="lazy" data-fallback="https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/showdown/255.gif">
-              <figcaption><span class="evo-name">Torchic</span><span class="evo-no">#0255</span></figcaption>
-            </figure>
+              <span class="evo-name">Torchic</span>
+              <span class="evo-no">#0255</span>
+            </button>
             <span class="evo-arrow" aria-hidden="true">&rarr;</span>
-            <figure class="evo-step evo-main">
-              <img id="blaziken-art" src="https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/257.png" alt="Blaziken official artwork" width="180" height="180" data-fallback="https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/showdown/257.gif">
-              <figcaption><span class="evo-name">Blaziken</span><span class="evo-no">#0257</span></figcaption>
-            </figure>
+            <button type="button" class="evo-step evo-main is-selected" data-spotlight="blaziken" aria-pressed="true" aria-label="Show Blaziken in the spotlight">
+              <img src="https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/257.png" alt="Blaziken official artwork" width="160" height="160" data-fallback="https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/showdown/257.gif">
+              <span class="evo-name">Blaziken</span>
+              <span class="evo-no">#0257</span>
+            </button>
             <span class="evo-arrow" aria-hidden="true">&rarr;</span>
-            <figure class="evo-step">
+            <button type="button" class="evo-step" data-spotlight="mega-blaziken" aria-pressed="false" aria-label="Show Mega Blaziken in the spotlight">
               <img src="https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/10050.png" alt="Mega Blaziken official artwork" width="96" height="96" loading="lazy" data-fallback="https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/showdown/10050.gif">
-              <figcaption><span class="evo-name">Mega Blaziken</span><span class="evo-no">#10050</span></figcaption>
-            </figure>
+              <span class="evo-name">Mega Blaziken</span>
+              <span class="evo-no">#10050</span>
+              <span class="evo-stone">Blazikenite</span>
+            </button>
           </div>
           <div class="shiny-row">
             <span class="shiny-label">Artwork</span>
-            <div class="shiny-toggle" role="group" aria-label="Blaziken artwork variant">
+            <div class="shiny-toggle" role="group" aria-label="Spotlight artwork variant">
               <button id="shiny-toggle" class="toggle-btn" type="button" aria-pressed="false">
                 <span class="toggle-opt is-active" data-variant="normal">Normal</span>
                 <span class="toggle-opt" data-variant="shiny">Shiny</span>
@@ -138,30 +142,40 @@
           </div>
         </div>
         <div class="spotlight-body">
-          <p class="spotlight-kicker">Spotlight · #0257</p>
-          <h2>Blaziken</h2>
-          <div class="type-chips">
+          <p class="spotlight-kicker" id="spotlight-kicker">Spotlight · #0257</p>
+          <h2 id="spotlight-name">Blaziken</h2>
+          <div class="type-chips" id="spotlight-types">
             <span class="mini-chip" style="background:#EE8130;color:#ffffff">Fire</span>
             <span class="mini-chip" style="background:#C22E28;color:#ffffff">Fighting</span>
           </div>
-          <p class="spotlight-text">The Blaze Pokémon. Blaziken's fiery kicks hit hard — and it's Carmel's favorite Pokémon.</p>
+          <p class="spotlight-text" id="spotlight-text">The Blaze Pokémon. Blaziken's fiery kicks hit hard — and it's Carmel's favorite Pokémon.</p>
+          <p class="spotlight-mega" id="spotlight-mega" hidden>Mega Stone: <strong>Blazikenite</strong></p>
           <div class="spotlight-grid">
             <div>
               <h3>Weak to</h3>
-              <ul class="mini-list" id="blaziken-weak"></ul>
+              <ul class="mini-list" id="spotlight-weak"></ul>
             </div>
             <div>
               <h3>Resists</h3>
-              <ul class="mini-list" id="blaziken-resist"></ul>
+              <ul class="mini-list" id="spotlight-resist"></ul>
             </div>
             <div>
               <h3>Immune to</h3>
-              <ul class="mini-list" id="blaziken-immune"></ul>
+              <ul class="mini-list" id="spotlight-immune"></ul>
             </div>
           </div>
-          <p class="spotlight-foot">Ability: Blaze · Hidden Ability: Speed Boost</p>
+          <p class="spotlight-foot" id="spotlight-foot">Ability: Blaze · Hidden Ability: Speed Boost</p>
         </div>
       </div>
+    </section>
+
+    <section class="mega-xy" aria-label="Mega Charizard X and Y">
+      <div class="panel-head">
+        <h2>Mega X / Mega Y</h2>
+        <span class="panel-hint">Tap one to load it as the defender</span>
+      </div>
+      <p class="mega-note">Blaziken has just one Mega form (Blazikenite) — the famous X / Y Mega pair belongs to Charizard. Fire/Dragon vs Fire/Flying.</p>
+      <div class="mega-grid" id="mega-grid"></div>
     </section>
 
     <section class="gallery" aria-label="Pokédex gallery">

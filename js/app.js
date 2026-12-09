@@ -251,6 +251,16 @@
     return s.charAt(0).toUpperCase() + s.slice(1);
   }
 
+  // "charizard-mega-x" -> "Charizard Mega X"; plain names are unchanged.
+  function formatPokemonName(name) {
+    return (name || '')
+      .split('-')
+      .map(function (part) {
+        return capitalize(part);
+      })
+      .join(' ');
+  }
+
   function showPokemonResult(data) {
     var types = data.types.map(function (t) {
       return capitalize(t.type.name);
@@ -273,7 +283,7 @@
     );
 
     searchNameEl.innerHTML = '';
-    searchNameEl.textContent = capitalize(data.name);
+    searchNameEl.textContent = formatPokemonName(data.name);
     var no = document.createElement('span');
     no.className = 'poke-no';
     no.textContent = '#' + String(data.id).padStart(4, '0');
@@ -330,7 +340,9 @@
         renderDefendChips();
         updateResult();
         showToast(
-          capitalize(data.name) + ' loaded — ' + defendTypes.join(' + ')
+          formatPokemonName(data.name) +
+            ' loaded — ' +
+            defendTypes.join(' + ')
         );
       })
       .catch(function () {
@@ -474,7 +486,7 @@
       btn.className = 'suggestion-item';
       var nameSpan = document.createElement('span');
       nameSpan.className = 'suggestion-name';
-      nameSpan.textContent = capitalize(entry.name);
+      nameSpan.textContent = formatPokemonName(entry.name);
       var noSpan = document.createElement('span');
       noSpan.className = 'suggestion-no';
       noSpan.textContent =
@@ -516,28 +528,181 @@
   });
 
   /* ------------------------------------------------------------------ */
-  /* Shiny toggle for the Blaziken spotlight artwork                    */
+  /* Interactive spotlight: Torchic / Blaziken / Mega Blaziken          */
+  /* (Weak / Resists / Immune are computed from the chart, never        */
+  /* hard-coded.)                                                       */
   /* ------------------------------------------------------------------ */
 
-  var BLAZIKEN_NORMAL = ARTWORK_BASE + '257.png';
-  var BLAZIKEN_SHINY = ARTWORK_BASE + 'shiny/257.png';
-  var blazikenArtEl = document.getElementById('blaziken-art');
-  var shinyToggle = document.getElementById('shiny-toggle');
-  var shinyOn = false;
+  var SPOTLIGHT_POKEMON = [
+    {
+      key: 'torchic',
+      name: 'Torchic',
+      id: 255,
+      types: ['Fire'],
+      text: "The Chick Pokémon. Torchic's belly holds a flame sac — a hug from it burns at 1,000 degrees.",
+      ability: 'Ability: Blaze · Hidden Ability: Speed Boost',
+      megaStone: null,
+    },
+    {
+      key: 'blaziken',
+      name: 'Blaziken',
+      id: 257,
+      types: ['Fire', 'Fighting'],
+      text: "The Blaze Pokémon. Blaziken's fiery kicks hit hard — and it's Carmel's favorite Pokémon.",
+      ability: 'Ability: Blaze · Hidden Ability: Speed Boost',
+      megaStone: null,
+    },
+    {
+      key: 'mega-blaziken',
+      name: 'Mega Blaziken',
+      id: 10050,
+      types: ['Fire', 'Fighting'],
+      text: 'The Blaze Pokémon. Mega Blaziken burns hotter than a blast furnace — every kick sets the air alight.',
+      ability: 'Ability: Speed Boost',
+      megaStone: 'Blazikenite',
+    },
+  ];
 
+  var spotlightKey = 'blaziken'; // default selection
+  var spotlightShiny = false;
+
+  var spotlightKickerEl = document.getElementById('spotlight-kicker');
+  var spotlightNameEl = document.getElementById('spotlight-name');
+  var spotlightTypesEl = document.getElementById('spotlight-types');
+  var spotlightTextEl = document.getElementById('spotlight-text');
+  var spotlightMegaEl = document.getElementById('spotlight-mega');
+  var spotlightFootEl = document.getElementById('spotlight-foot');
+  var shinyToggle = document.getElementById('shiny-toggle');
+  var evoSteps = Array.prototype.slice.call(
+    document.querySelectorAll('.evo-step')
+  );
+
+  function spotlightArtUrl(entry, shiny) {
+    return ARTWORK_BASE + (shiny ? 'shiny/' + entry.id : entry.id) + '.png';
+  }
+
+  function getSpotlightEntry(key) {
+    for (var i = 0; i < SPOTLIGHT_POKEMON.length; i++) {
+      if (SPOTLIGHT_POKEMON[i].key === key) return SPOTLIGHT_POKEMON[i];
+    }
+    return SPOTLIGHT_POKEMON[1]; // Blaziken
+  }
+
+  function fillMiniList(id, entries, emptyText) {
+    var ul = document.getElementById(id);
+    ul.innerHTML = '';
+    if (!entries.length) {
+      var li = document.createElement('li');
+      var badge = document.createElement('span');
+      badge.className = 'none-badge';
+      badge.textContent = emptyText || 'None';
+      li.appendChild(badge);
+      ul.appendChild(li);
+      return;
+    }
+    entries.forEach(function (entry) {
+      var li = document.createElement('li');
+      var chip = document.createElement('span');
+      chip.className = 'mini-chip';
+      chip.textContent = entry.type;
+      chip.style.backgroundColor = TYPE_COLORS[entry.type];
+      chip.style.color = TYPE_TEXT_COLORS[entry.type];
+      var val = document.createElement('strong');
+      val.textContent = formatMultiplier(entry.multiplier);
+      li.appendChild(chip);
+      li.appendChild(val);
+      ul.appendChild(li);
+    });
+  }
+
+  function renderSpotlightTypes(types) {
+    spotlightTypesEl.innerHTML = '';
+    types.forEach(function (type) {
+      var chip = document.createElement('span');
+      chip.className = 'mini-chip';
+      chip.textContent = type;
+      chip.style.backgroundColor = TYPE_COLORS[type];
+      chip.style.color = TYPE_TEXT_COLORS[type];
+      spotlightTypesEl.appendChild(chip);
+    });
+  }
+
+  function selectSpotlight(key, announce) {
+    var entry = getSpotlightEntry(key);
+    spotlightKey = entry.key;
+
+    // Stage buttons: highlight the selected one, grow its artwork,
+    // and show shiny artwork only on the selected stage.
+    evoSteps.forEach(function (step) {
+      var stepEntry = getSpotlightEntry(step.getAttribute('data-spotlight'));
+      var isSelected = stepEntry.key === entry.key;
+      step.classList.toggle('is-selected', isSelected);
+      step.classList.toggle('evo-main', isSelected);
+      step.setAttribute('aria-pressed', isSelected ? 'true' : 'false');
+      var img = step.querySelector('img');
+      if (img) {
+        img.src = spotlightArtUrl(stepEntry, isSelected && spotlightShiny);
+        img.style.visibility = 'visible';
+        delete img.dataset.fallbackTried;
+      }
+    });
+
+    // Spotlight body: name, number, types, text, Mega Stone, abilities.
+    spotlightKickerEl.textContent =
+      'Spotlight · #' + String(entry.id).padStart(4, '0');
+    spotlightNameEl.textContent = entry.name;
+    renderSpotlightTypes(entry.types);
+    spotlightTextEl.textContent = entry.text;
+    if (entry.megaStone) {
+      spotlightMegaEl.innerHTML = '';
+      spotlightMegaEl.textContent = 'Mega Stone: ';
+      var strong = document.createElement('strong');
+      strong.textContent = entry.megaStone;
+      spotlightMegaEl.appendChild(strong);
+      spotlightMegaEl.hidden = false;
+    } else {
+      spotlightMegaEl.hidden = true;
+    }
+    spotlightFootEl.textContent = entry.ability;
+
+    // Weak / Resists / Immune, computed from the chart.
+    var profile = getDefensiveProfile(entry.types);
+    fillMiniList('spotlight-weak', profile.weak, 'None (0 weaknesses)');
+    fillMiniList('spotlight-resist', profile.resist, 'None (0 resistances)');
+    fillMiniList('spotlight-immune', profile.immune, 'None (0 immunities)');
+
+    if (announce) showToast(entry.name + ' in the spotlight');
+  }
+
+  evoSteps.forEach(function (step) {
+    step.addEventListener('click', function () {
+      if (step.getAttribute('data-spotlight') === spotlightKey) return;
+      selectSpotlight(step.getAttribute('data-spotlight'), true);
+      if (sfx) sfx.playSelect();
+    });
+  });
+
+  // Shiny toggle applies to whichever Pokémon is in the spotlight.
   shinyToggle.addEventListener('click', function () {
-    shinyOn = !shinyOn;
-    blazikenArtEl.src = shinyOn ? BLAZIKEN_SHINY : BLAZIKEN_NORMAL;
-    blazikenArtEl.style.visibility = 'visible';
-    delete blazikenArtEl.dataset.fallbackTried;
-    shinyToggle.setAttribute('aria-pressed', shinyOn ? 'true' : 'false');
+    spotlightShiny = !spotlightShiny;
+    var entry = getSpotlightEntry(spotlightKey);
+    evoSteps.forEach(function (step) {
+      if (step.getAttribute('data-spotlight') !== entry.key) return;
+      var img = step.querySelector('img');
+      if (img) {
+        img.src = spotlightArtUrl(entry, spotlightShiny);
+        img.style.visibility = 'visible';
+        delete img.dataset.fallbackTried;
+      }
+    });
+    shinyToggle.setAttribute('aria-pressed', spotlightShiny ? 'true' : 'false');
     var opts = shinyToggle.querySelectorAll('.toggle-opt');
     opts.forEach(function (opt) {
       var isActive =
-        (opt.getAttribute('data-variant') === 'shiny') === shinyOn;
+        (opt.getAttribute('data-variant') === 'shiny') === spotlightShiny;
       opt.classList.toggle('is-active', isActive);
     });
-    showToast(shinyOn ? 'Shiny Blaziken' : 'Normal Blaziken');
+    showToast((spotlightShiny ? 'Shiny ' : 'Normal ') + entry.name);
   });
 
   /* ------------------------------------------------------------------ */
@@ -780,41 +945,84 @@
   }
 
   /* ------------------------------------------------------------------ */
-  /* Blaziken spotlight (computed from the chart, never hard-coded)      */
+  /* Mega X / Mega Y (Charizard — Blaziken has only one Mega form)      */
   /* ------------------------------------------------------------------ */
 
-  function fillMiniList(id, entries, emptyText) {
-    var ul = document.getElementById(id);
-    ul.innerHTML = '';
-    if (!entries.length) {
-      var li = document.createElement('li');
-      var badge = document.createElement('span');
-      badge.className = 'none-badge';
-      badge.textContent = emptyText || 'None';
-      li.appendChild(badge);
-      ul.appendChild(li);
-      return;
-    }
-    entries.forEach(function (entry) {
-      var li = document.createElement('li');
-      var chip = document.createElement('span');
-      chip.className = 'mini-chip';
-      chip.textContent = entry.type;
-      chip.style.backgroundColor = TYPE_COLORS[entry.type];
-      chip.style.color = TYPE_TEXT_COLORS[entry.type];
-      var val = document.createElement('strong');
-      val.textContent = formatMultiplier(entry.multiplier);
-      li.appendChild(chip);
-      li.appendChild(val);
-      ul.appendChild(li);
-    });
-  }
+  // Blaziken has a single Mega form (Blazikenite). The famous X / Y
+  // Mega pair is Charizard's: Charizardite X makes it Fire/Dragon,
+  // Charizardite Y keeps it Fire/Flying.
+  var MEGA_XY = [
+    {
+      name: 'Mega Charizard X',
+      id: 10034,
+      query: '10034',
+      types: ['Fire', 'Dragon'],
+      stone: 'Charizardite X',
+    },
+    {
+      name: 'Mega Charizard Y',
+      id: 10035,
+      query: '10035',
+      types: ['Fire', 'Flying'],
+      stone: 'Charizardite Y',
+    },
+  ];
 
-  function buildSpotlight() {
-    var profile = getDefensiveProfile(['Fire', 'Fighting']);
-    fillMiniList('blaziken-weak', profile.weak, 'None (0 weaknesses)');
-    fillMiniList('blaziken-resist', profile.resist, 'None (0 resistances)');
-    fillMiniList('blaziken-immune', profile.immune, 'None (0 immunities)');
+  function buildMegaXY() {
+    var grid = document.getElementById('mega-grid');
+    if (!grid) return;
+    grid.innerHTML = '';
+    MEGA_XY.forEach(function (entry) {
+      var card = document.createElement('button');
+      card.type = 'button';
+      card.className = 'mega-card';
+      card.setAttribute(
+        'aria-label',
+        'Load ' + entry.name + ' as the defending Pokémon'
+      );
+      var img = document.createElement('img');
+      img.src = ARTWORK_BASE + entry.id + '.png';
+      img.alt = entry.name + ' official artwork';
+      img.width = 120;
+      img.height = 120;
+      img.loading = 'lazy';
+      img.setAttribute(
+        'data-fallback',
+        'https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/showdown/' +
+          entry.id +
+          '.gif'
+      );
+      var name = document.createElement('span');
+      name.className = 'mega-name';
+      name.textContent = entry.name;
+      var no = document.createElement('span');
+      no.className = 'mega-no';
+      no.textContent = '#' + String(entry.id).padStart(4, '0');
+      var types = document.createElement('span');
+      types.className = 'mega-types';
+      entry.types.forEach(function (type) {
+        var chip = document.createElement('span');
+        chip.className = 'mini-chip';
+        chip.textContent = type;
+        chip.style.backgroundColor = TYPE_COLORS[type];
+        chip.style.color = TYPE_TEXT_COLORS[type];
+        types.appendChild(chip);
+      });
+      var stone = document.createElement('span');
+      stone.className = 'mega-stone';
+      stone.textContent = 'Mega Stone: ' + entry.stone;
+      card.appendChild(img);
+      card.appendChild(name);
+      card.appendChild(no);
+      card.appendChild(types);
+      card.appendChild(stone);
+      card.addEventListener('click', function () {
+        searchInput.value = entry.query;
+        hideSuggestions();
+        searchPokemon(entry.query);
+      });
+      grid.appendChild(card);
+    });
   }
 
   /* ------------------------------------------------------------------ */
@@ -938,8 +1146,9 @@
   renderSfxToggle();
   renderAttackChips();
   renderDefendChips();
-  buildSpotlight();
+  selectSpotlight('blaziken');
   buildGallery();
+  buildMegaXY();
   buildChart();
   initPokemonIndex();
   updateResult();
